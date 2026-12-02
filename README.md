@@ -1,91 +1,275 @@
-# KitsEye — College Grievance Management & Institutional Accountability Platform
+# KitsEye — College Grievance Management Platform
 
-**"Raise Your Voice. Build a Better Campus."**
+**Raise Your Voice. Build a Better Campus.**
 
-KitsEye is a full-stack MERN institutional grievance management SaaS platform designed for colleges and universities to centralize student and faculty grievance reporting, enforce department accountability, protect anonymous reporters, and deliver data-driven analytics to college administration.
+KitsEye is a full-stack MERN-based college grievance management platform designed to simplify grievance reporting, improve institutional accountability, and create a transparent communication channel between students, faculty, departments, and college administration.
+
+The platform provides role-based dashboards, complaint tracking, department-level management, protected anonymous reporting, and administrative analytics through a centralized system.
+
+---
+
+## Key Features
+
+### Student Portal
+- Submit grievances with descriptions, categories, and supporting evidence.
+- Track complaint status and resolution progress.
+- Submit complaints anonymously.
+- Receive notifications about complaint updates.
+- View complaint history.
+
+### Faculty Portal
+- Dedicated faculty grievance submission system.
+- Track submitted faculty complaints.
+- View complaint status and updates.
+- Maintain separation between faculty and student grievance workflows.
+
+### Department Management
+- Department-specific complaint management.
+- Review and process assigned grievances.
+- Update complaint statuses.
+- Monitor pending and overdue complaints.
+- Maintain complaint resolution history.
+
+### Administrator Dashboard
+- Centralized grievance management.
+- Manage students, faculty, departments, and complaints.
+- Monitor institutional grievance statistics.
+- Access administrative analytics.
+- Maintain audit trails for sensitive administrative actions.
+
+---
+
+## Security & Privacy
+
+KitsEye incorporates multiple security and privacy mechanisms:
+
+1. **Anonymous Reporting:** Reporter identity is stored separately from ordinary complaint records through a dedicated `ConfidentialReporter` collection.
+2. **Controlled Identity Access:** Access to confidential reporter information requires an authorized escalation endpoint and mandatory justification.
+3. **Protected File Access:** Uploaded evidence is served through authenticated endpoints with authorization checks.
+4. **Role-Based Access Control:** Access to resources and operations is restricted according to user roles.
+5. **Multi-College Data Isolation:** Database queries are scoped using the authenticated user's college context.
+6. **Faculty Data Isolation:** Faculty grievances are maintained separately from student complaints.
+7. **Audit Logging:** Sensitive administrative operations are recorded.
+8. **Input Validation & Rate Limiting:** Backend protections help reduce invalid requests and abuse.
+9. **Human-Reviewed Moderation:** Configurable multilingual keyword moderation flags potentially inappropriate language for review rather than automatically rejecting genuine grievances.
+
+---
+
+## Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | React 18, Vite |
+| Routing | React Router v6 |
+| HTTP Client | Axios |
+| UI & Icons | Lucide React |
+| Charts | Recharts |
+| Backend | Node.js, Express.js |
+| Database | MongoDB |
+| ODM | Mongoose |
+| Authentication | JWT, bcryptjs |
+| File Handling | Multer |
+| Security | Helmet, Express Rate Limiting |
 
 ---
 
 ## Architecture Overview
 
-- **Frontend (`client/`)**: React 18 + Vite + React Router v6 + Axios + Recharts + Lucide React.
-- **Backend (`server/`)**: Node.js + Express.js + Mongoose ODM + JWT + bcryptjs + Multer + Helmet + Rate Limiting.
-- **Database**: MongoDB (multi-college scoped collections: `College`, `Department`, `User`, `Complaint`, `ConfidentialReporter`, `ComplaintHistory`, `FacultyComplaint`, `Notification`, `AuditLog`, `Counter`).
-
-### Key Security & Privacy Controls
-
-1. **Separated Anonymity Vault (`ConfidentialReporter`)**: When a student submits an anonymous complaint, `Complaint.reporterId` is stored as `null`. The authenticated link is stored separately so the student can track their complaint, while ordinary admin views, department views, analytics, and CSV exports never expose the reporter's identity. Only an audited escalation endpoint (`POST /api/admin/complaints/:id/confidential-identity`) with a mandatory justification logs and accesses the link.
-2. **Protected Evidence Files**: Supporting images and PDFs are stored outside public directories and served solely through `GET /api/files/:type/:complaintId/:attachmentId` after verifying JWT authentication, college isolation, and ownership/department authorization.
-3. **Multi-College Isolation**: Every database query uses `req.collegeId` derived from the verified user's JWT/DB record—never trusting client-supplied `collegeId`, `role`, or `reporterId`.
-4. **Faculty Isolation**: Faculty grievances live in a dedicated `FacultyComplaint` collection and isolated `/api/faculty/*` endpoints.
-5. **Non-Censoring Moderation Foundation**: Configurable multilingual keyword moderation flags strong language for human review without auto-rejecting genuine complaints, and exposes `registerAiModerationProvider()` for future AI/NLP services.
-
----
-
-## Environment Configuration
-
-Copy `.env.example` to `server/.env` and configure:
-
-```env
-PORT=5000
-NODE_ENV=development
-MONGODB_URI=mongodb://127.0.0.1:27017/kitseye
-JWT_SECRET=replace_with_a_strong_random_secret_at_least_32_chars
-JWT_EXPIRES_IN=7d
-CLIENT_ORIGIN=http://localhost:5173
-MAX_FILE_SIZE_MB=5
-OVERDUE_THRESHOLD_DAYS=7
+```text
+              ┌─────────────────────────┐
+              │       React Client      │
+              │      (Vite + React)     │
+              └────────────┬────────────┘
+                           │
+                       Axios API
+                           │
+              ┌────────────▼────────────┐
+              │     Express Server      │
+              │     REST API Layer      │
+              └────────────┬────────────┘
+                           │
+              ┌────────────▼────────────┐
+              │ Authentication & RBAC   │
+              │ Validation & Security   │
+              └────────────┬────────────┘
+                           │
+              ┌────────────▼────────────┐
+              │       MongoDB           │
+              │                         │
+              │ Users & Departments     │
+              │ Complaints & History    │
+              │ Notifications            │
+              │ Audit Logs               │
+              │ Confidential Reporters  │
+              └─────────────────────────┘
 ```
 
+### Core Database Collections
+
+- `College`
+- `Department`
+- `User`
+- `Complaint`
+- `ConfidentialReporter`
+- `ComplaintHistory`
+- `FacultyComplaint`
+- `Notification`
+- `AuditLog`
+- `Counter`
+
 ---
 
-## Setup & Run Instructions
+## Project Structure
 
-### 1. Install Dependencies
+```text
+KitsEye/
+│
+├── client/
+│   ├── src/
+│   ├── public/
+│   └── package.json
+│
+├── server/
+│   ├── config/
+│   ├── controllers/
+│   ├── middleware/
+│   ├── models/
+│   ├── routes/
+│   ├── uploads/
+│   ├── scripts/
+│   └── package.json
+│
+├── .env.example
+├── .gitignore
+└── README.md
+```
+
+*The exact directory structure may vary with future development.*
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+Install the following:
+
+- Node.js and npm
+- MongoDB Community Server or MongoDB Atlas
+- Git
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/syedzain-codes/KitsEye.git
+cd KitsEye
+```
+
+### 2. Install Dependencies
+
 ```bash
 npm install --prefix server
 npm install --prefix client
 ```
 
-### 2. Ensure MongoDB is Running
-Start your local MongoDB daemon (e.g., on Windows with MongoDB 8.3):
-```powershell
-"C:\Program Files\MongoDB\Server\8.3\bin\mongod.exe" --dbpath "C:\data\db"
-```
+### 3. Configure Environment Variables
 
-### 3. Seed Demonstration Data
+Create a `.env` file inside the `server/` directory.
+
+Use `.env.example` as the configuration template and provide your own local environment values.
+
+**Important:** Never upload actual `.env` files, database credentials, JWT secrets, or other sensitive information to GitHub.
+
+### 4. Start MongoDB
+
+Ensure your MongoDB server is running and your connection URI is correctly configured.
+
+### 5. Seed Development Data
+
 ```bash
 npm run seed --prefix server
 ```
 
-### 4. Start Backend & Frontend
-In terminal 1 (Backend API on port `5000`):
+This initializes demonstration data for local development, if supported by the current seed configuration.
+
+### 6. Start the Backend
+
 ```bash
 npm run dev --prefix server
 ```
-In terminal 2 (React Frontend on port `5173`):
+
+### 7. Start the Frontend
+
+Open another terminal:
+
 ```bash
 npm run dev --prefix client
 ```
 
-### 5. Run Integration Test Suite
+The Vite development server will display the frontend URL in your terminal.
+
+---
+
+## Testing & Production Build
+
+### Backend Tests
+
 ```bash
 npm test --prefix server
 ```
 
-### 6. Production Build
+### Frontend Production Build
+
 ```bash
 npm run build --prefix client
 ```
 
 ---
 
-## Demo Accounts (Seed Data — KITSW)
+## Environment & Deployment
 
-| Role | Email | Password | Portal |
-|---|---|---|---|
-| Student | `student@kitsw.edu` | `Student@123` | `/login/student` |
-| Faculty | `faculty@kitsw.edu` | `Faculty@123` | `/login/faculty` |
-| Department Head (Hostel) | `hostel.head@kitsw.edu` | `Dept@123` | `/login/admin` |
-| Department Head (CSE) | `cse.head@kitsw.edu` | `Dept@123` | `/login/admin` |
-| Administrator | `admin@kitsw.edu` | `Admin@123` | `/login/admin` |
+KitsEye requires environment-specific configuration for its frontend, backend, database, authentication, and file storage.
+
+Production deployment should use:
+
+- A managed MongoDB database.
+- A secure backend hosting environment.
+- A frontend hosting platform.
+- Environment variables configured through hosting provider dashboards.
+- HTTPS and appropriate CORS configuration.
+- Persistent, access-controlled storage for uploaded evidence.
+
+Never use development credentials or predictable seed accounts in production.
+
+---
+
+## Future Enhancements
+
+- AI-assisted multilingual grievance classification.
+- Advanced grievance analytics and reporting.
+- Automated escalation and resolution workflows.
+- Email and real-time notification integrations.
+- Improved accessibility and multilingual support.
+- Enhanced institutional performance dashboards.
+
+---
+
+## Project Goals
+
+KitsEye aims to make institutional grievance management more accessible, structured, transparent, and accountable while protecting the privacy of individuals who report genuine concerns.
+
+**Built with the MERN Stack. Designed for a more accountable campus.**
+
+---
+
+## Author
+
+**Syed Zain Ahmed**
+
+B.Tech — Computer Science and Engineering
+
+GitHub: [@syedzain-codes](https://github.com/syedzain-codes)
+
+---
+
+*This project is developed for academic and educational purposes.*
