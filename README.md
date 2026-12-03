@@ -273,3 +273,10 @@ GitHub: [@syedzain-codes](https://github.com/syedzain-codes)
 ---
 
 *This project is developed for academic and educational purposes.*
+
+
+## Local ports and Vercel deployment
+
+For local development, the API listens on port `5001` by default. The Vite dev server at `http://localhost:5173` proxies `/api` requests to `http://localhost:5001`. Put local backend secrets in `server/.env`; use the root `.env.example` as the template.
+
+For separate Vercel projects, set the frontend project Root Directory to `client` and the backend project Root Directory to `server`. In the frontend Vercel project, add `VITE_API_URL=https://<your-backend-project>.vercel.app/api` under Project Settings → Environment Variables. In the backend Vercel project, add `MONGODB_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN`, and `CLIENT_ORIGIN` (the exact deployed frontend origin, such as `https://<your-frontend-project>.vercel.app`). Add SMTP variables there if email notifications are enabled. Keep database credentials and JWT secrets only in backend environment variables; do not put them in `client` or any `VITE_*` variable. Vercel supplies the deployed function URL, so `PORT=5001` is for local development and should not be set to expose a port on Vercel. Redeploy the frontend after changing `VITE_API_URL`, since Vite embeds it at build time.
