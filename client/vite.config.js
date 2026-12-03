@@ -7,7 +7,7 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/api': {
-        target: 'https://test-gamma-five-92.vercel.app',
+        target: 'https://test-hqwl.vercel.app/',
         changeOrigin: true,
       },
     },
